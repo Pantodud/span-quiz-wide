@@ -164,3 +164,33 @@ window.GitHubSync = {
         }
     }
 };
+(function() {
+    let speechUnlocked = false;
+    function unlockSpeech() {
+        if (speechUnlocked || !("speechSynthesis" in window)) return;
+        try {
+            const warm = new SpeechSynthesisUtterance(" ");
+            warm.volume = 0;
+            window.speechSynthesis.speak(warm);
+            speechUnlocked = true;
+        } catch (e) {}
+    }
+    window.addEventListener("touchstart", unlockSpeech, { passive: true });
+    window.addEventListener("click", unlockSpeech, { passive: true });
+
+    window.speakSpanishText = function(text) {
+        if (!text || !("speechSynthesis" in window)) return;
+        try {
+            if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                window.speechSynthesis.cancel();
+            }
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "es-MX";
+            utter.rate = 0.9;
+            utter.volume = 1.0;
+            window.speechSynthesis.speak(utter);
+        } catch (e) {
+            console.warn("iOS speech error:", e);
+        }
+    };
+})();
